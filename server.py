@@ -40,13 +40,22 @@ def find_studio_mcp() -> str | None:
     if env_path and Path(env_path).is_file():
         return env_path
 
-    local_app_data = os.environ.get("LOCALAPPDATA")
-    if local_app_data:
-        pattern = str(Path(local_app_data) / "Roblox" / "Versions" / "*" / "StudioMCP.exe")
-        matches = glob.glob(pattern)
-        if matches:
-            matches.sort(key=lambda p: os.path.getmtime(p), reverse=True)
-            return matches[0]
+    roots = [
+        os.environ.get("LOCALAPPDATA"),
+        os.environ.get("ProgramFiles"),
+        os.environ.get("ProgramFiles(x86)"),
+    ]
+    matches: list[str] = []
+    for root in roots:
+        if not root:
+            continue
+        versions_dir = Path(root) / "Roblox" / "Versions"
+        if versions_dir.is_dir():
+            for pat in ("*/StudioMCP.exe", "*/*/StudioMCP.exe"):
+                matches.extend(glob.glob(str(versions_dir / pat)))
+    if matches:
+        matches.sort(key=lambda p: os.path.getmtime(p), reverse=True)
+        return matches[0]
     return None
 
 
