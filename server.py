@@ -445,7 +445,10 @@ def make_handler(bridge: StudioMCPProcess, auth_token: str, mock_mode: bool):
                     return
 
                 if parsed.path == "/capture":
-                    args = {}
+                    args = {
+                        "datamodel_type": body.get("datamodel_type", "Edit"),
+                        "capture_id": body.get("capture_id") or f"ScreenCapture_{int(time.time() * 1000)}",
+                    }
                     for key in ("studio_id", "camera_position", "look_at_position"):
                         if key in body and body[key] is not None:
                             args[key] = body[key]
