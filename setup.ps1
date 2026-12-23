@@ -76,7 +76,9 @@ if (-not (Get-NetFirewallRule -DisplayName $ruleName -ErrorAction SilentlyContin
 $tokenPath = Join-Path $RepoDir ".bridge_token"
 if (-not (Test-Path $tokenPath)) {
     $bytes = New-Object byte[] 24
-    [System.Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
+    $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+    $rng.GetBytes($bytes)
+    $rng.Dispose()
     $token = [Convert]::ToBase64String($bytes).Replace("+", "-").Replace("/", "_").TrimEnd("=")
     Set-Content -Path $tokenPath -Value $token -Encoding ascii
     Write-Host "[OK] Generated Bearer token in .bridge_token" -ForegroundColor Green
