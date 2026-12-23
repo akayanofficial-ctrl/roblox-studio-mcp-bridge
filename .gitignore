@@ -1,0 +1,5 @@
+.bridge_token
+__pycache__/
+*.pyc
+captures/
+*.jpg
